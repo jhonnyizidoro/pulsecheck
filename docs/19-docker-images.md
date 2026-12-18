@@ -23,7 +23,7 @@ Migrations run as a one-off command with the api image (`alembic upgrade head`) 
   - Then it copies `packages/core` and the service's `src/`, and runs the same command again without `--no-install-workspace`, adding `--no-editable`.
   - The final stage copies only `/app/.venv` and puts it on the `PATH`.
 - `uv sync --package <name>` installs **only that service's** dependencies. The worker image has no FastAPI, and the API image has no httpx-based senders.
-- Base image: `python:3.13-slim`. Copy the `uv` binary from the official uv image instead of pip-installing it.
+- Base image: `python:3.15-slim`. Copy the `uv` binary from the official uv image instead of pip-installing it.
 - Run as a non-root user, and set `ENV PYTHONUNBUFFERED=1` so logs appear immediately.
 - The Dockerfiles will look almost the same. That's fine; the differences are the package name, the command and extra files like the migrations.
 - One `.dockerignore` at the root: `.venv`, `.git`, `**/tests`, `docs`, `infra`, `.env`, `__pycache__`

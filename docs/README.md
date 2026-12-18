@@ -50,7 +50,7 @@ flowchart LR
 ## Stack at a glance
 | Area | Choice |
 |---|---|
-| Language and tooling | Python 3.13, uv (workspace), Ruff, mypy, pre-commit |
+| Language and tooling | Python 3.15, uv (workspace), Ruff, mypy, pre-commit |
 | API | FastAPI, Uvicorn, Pydantic, pydantic-settings |
 | Database | PostgreSQL, SQLAlchemy 2.0, Alembic, psycopg 3 |
 | Cache, rate limiting, pub/sub | Redis (or Valkey) |
@@ -143,7 +143,7 @@ erDiagram
 ```
 
 ## Conventions
-- **Branches:** `feature/<short-name>` → pull request → squash-merge into `main`. Never push to `main` directly.
+- **Branches:** `<type>/<short-name>` (e.g. `feature/api-keys`, `bugfix/check-timeouts`, `docs/setup-guide`) → pull request → squash-merge into `main`. Never push to `main` directly.
 - **Commits:** pull request titles follow Conventional Commits (`feat: ...`, `fix: ...`). Each title becomes the commit on `main` and its changelog entry.
 - **CI:** every pull request must pass the lint, type, test and title checks before merging.
 - **Releases:** release-please keeps a release PR open with the next version and its changelog. Merging it creates the tag `vX.Y.Z`, and Jenkins deploys that version to prod after your approval. Rolling back means deploying an older version (doc 23).
