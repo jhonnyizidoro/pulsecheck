@@ -63,7 +63,7 @@ pulsecheck/
 4. Each service lists only the dependencies it actually needs, which keeps its image small.
 
 ## Tasks
-- [ ] Install [uv](https://docs.astral.sh/uv/), then Python: `uv python install 3.13`
+- [ ] Install [uv](https://docs.astral.sh/uv/), then Python: `uv python install 3.15`
 - [ ] Create the repo: `mkdir pulsecheck && cd pulsecheck && git init`
 - [ ] Write the root `pyproject.toml` (snippet below)
 - [ ] Create core: `uv init --lib packages/core --name pulsecheck-core`
@@ -74,6 +74,7 @@ pulsecheck/
 - [ ] From now on, add each dependency to the package that needs it: `uv add --package <name> <dependency>`. Every later doc says which package.
 - [ ] Add a `.gitignore` (Python defaults + `.env`, `.venv/`, `.coverage`, `htmlcov/`, `exports/`)
 - [ ] Add `.pre-commit-config.yaml` with the Ruff hooks (lint + format), then run `pre-commit install`. For mypy, use a `repo: local` hook with `entry: uv run mypy` and `pass_filenames: false`. The standard mypy hook runs in its own environment and can't see your packages.
+- [ ] Add two hooks that enforce [Branching and commits](#branching-and-commits): a `commit-msg` hook (`language: pygrep`, `args: [--multiline, --negate]`) that rejects messages that aren't Conventional Commits, and `no-commit-to-branch` (`uv add --dev pre-commit-hooks`, then a `repo: local` hook with `entry: uv run no-commit-to-branch --pattern '^(?!(feature|bugfix|hotfix|build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)/[a-z0-9-]+$)'`), which rejects commits on `main` and on branches with other names. Set `default_install_hook_types: [pre-commit, commit-msg]` so `pre-commit install` installs both git hooks.
 - [ ] Push to a new GitHub repository and protect `main` (no direct pushes). In the repo settings, allow only squash merging, with "Pull request title" as the default commit message.
 
 ## Root `pyproject.toml` snippet
@@ -81,7 +82,7 @@ pulsecheck/
 [project]
 name = "pulsecheck"
 version = "0.1.0"  # leave it: release versions live in version.txt (doc 06)
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 # depending on every member means one `uv sync` at the root installs everything for local dev
 dependencies = ["pulsecheck-core", "pulsecheck-api", "pulsecheck-worker", "..."]
 
@@ -99,7 +100,7 @@ pulsecheck-api = { workspace = true }
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py315"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S"]  # style, errors, imports, bugbear, pyupgrade, security
@@ -114,12 +115,13 @@ files = ["packages/*/src", "services/*/src"]  # so a plain `uv run mypy` checks 
 ```
 
 ## Branching and commits
-- `feature/<short-name>` → pull request → **squash-merge** into `main`, so each pull request becomes one commit on `main`
+- `<type>/<short-name>` → pull request → **squash-merge** into `main`, so each pull request becomes one commit on `main`. The type is `feature`, `bugfix`, `hotfix` or any commit type (`fix`, `chore`, `docs`, ...), e.g. `feature/api-keys`, `bugfix/check-timeouts`, `docs/setup-guide`
 - Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/): `feat: add API keys`, `fix: handle check timeouts`, `chore: update dependencies`. The title becomes the commit message, and release-please reads it to pick the next version and write the changelog (doc 06).
+- The git hooks enforce both rules on your machine: a commit on `main`, on a branch not named `<type>/<short-name>`, or with a message that isn't Conventional Commits is rejected. The pull request title is what lands on `main`, so CI checks it too (doc 06).
 - Releases are git tags `vX.Y.Z` on `main`. release-please creates them (doc 06), so you never tag by hand. Prod deploys them (doc 23).
 
 ## Done when
 - `uv sync` at the root works, and `uv run python -c "import pulsecheck_core, pulsecheck_api"` runs without errors
 - `uv run ruff check .` and `uv run mypy` pass
-- Making a commit runs the pre-commit hooks
+- Making a commit runs the pre-commit hooks, and a commit on `main` or with a message like `added stuff` is rejected
 - The repo is on GitHub with `main` protected

@@ -1,0 +1,6 @@
+.env
+.venv/
+.coverage
+htmlcov/
+exports/
+**/__pycache__

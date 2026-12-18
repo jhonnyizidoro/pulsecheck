@@ -1,0 +1,36 @@
+default_install_hook_types: [pre-commit, commit-msg]  # `pre-commit install` sets up both
+default_stages: [pre-commit]
+
+repos:
+  # Every hook runs from uv.lock, so hooks, CI and your editor use the same versions.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
+      - id: conventional-commit
+        name: "commit message is <type>(<scope>): <description>"
+        language: pygrep
+        # first line only (\A); also lets git's own Merge/Revert/fixup! messages through
+        entry: '\A((build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([\w-]+\))?!?: \S|Merge |Revert "|(fixup|squash|amend)! )'
+        args: [--multiline, --negate]
+        stages: [commit-msg]
+      - id: no-commit-to-branch  # also blocks main
+        name: branch is <type>/<short-name> (feature, bugfix, hotfix or a commit type)
+        entry: uv run no-commit-to-branch --pattern '^(?!(feature|bugfix|hotfix|build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)/[a-z0-9-]+$)'
+        language: system
+        pass_filenames: false
+        always_run: true

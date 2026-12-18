@@ -1,0 +1,51 @@
+[project]
+name = "pulsecheck"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+    "pulsecheck-core",
+    "pulsecheck-api",
+    "pulsecheck-worker",
+    "pulsecheck-notifier",
+    "pulsecheck-scheduler",
+    "pulsecheck-chaos"
+]
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pre-commit-hooks>=6.0.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+
+[tool.uv]
+package = false  # the root itself has no code
+
+[tool.uv.workspace]
+members = ["packages/*", "services/*"]
+exclude = ["services/status-page"]
+
+[tool.uv.sources]
+pulsecheck-core = { workspace = true }
+pulsecheck-api = { workspace = true }
+pulsecheck-worker = { workspace = true }
+pulsecheck-notifier = { workspace = true }
+pulsecheck-scheduler = { workspace = true }
+pulsecheck-chaos = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+extend-exclude = ["docs"]  # ruff would otherwise format the code blocks in the Markdown docs
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]  # style, errors, imports, bugbear, pyupgrade, security
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]  # allow assert in tests
+
+[tool.mypy]
+strict = true  # relax individual options if it gets in your way
+files = ["packages/*/src", "services/*/src"]  # so a plain `uv run mypy` checks everything
